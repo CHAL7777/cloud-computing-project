@@ -1,0 +1,45 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+.secrets/
+*.pem
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Build output
+build/
+
+# Terraform (state can contain secrets)
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/localstack_providers_override.tf
+infra/terraform/terraform.tfstate.d/
+infra/terraform/.terraform-aws/
+infra/terraform/*.tfvars
+infra/terraform/environments/*.tfvars
+!infra/terraform/environments/local.tfvars
+!infra/terraform/environments/*.tfvars.example
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+
+# Local test media and benchmark scratch
+samples/
+benchmarks/work/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

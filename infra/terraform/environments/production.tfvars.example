@@ -1,0 +1,28 @@
+# Production on REAL AWS — copy to production.tfvars (git-ignored) and adjust.
+# Deploy with: scripts/deploy_aws.sh production   (shows the plan, asks before applying)
+# Use a separate AWS account from staging: DynamoDB table names are fixed per account.
+environment = "production"
+region      = "eu-central-1" # choose after measuring latency from Ethiopia
+localstack  = false
+
+frontend_origins = ["https://learn.example.et"]
+frontend_url     = "https://learn.example.et"
+
+auth_mode = "cognito"
+# For launch, send verification e-mails through your own verified SES domain (the
+# built-in Cognito sender is capped at 50 e-mails per day):
+# ses_email_identity_arn = "arn:aws:ses:eu-central-1:123456789012:identity/example.et"
+# email_from_address     = "EduStream <no-reply@example.et>"
+
+payment_gateway = "chapa" # LIVE keys (CHASECK-...) via scripts/set_chapa_secrets.sh
+
+# Caps parallel transcodes (cost control). Needs a Lambda concurrency quota above 10:
+# request one in Service Quotas first, or set -1.
+processor_reserved_concurrency = 5
+enable_point_in_time_recovery  = true
+log_retention_days             = 30
+force_destroy_buckets          = false
+
+# E-mails you when this month's bill is forecast to pass 80% of the limit (strongly advised).
+budget_alert_email = "" # e.g. "you@example.et"
+monthly_budget_usd = 50

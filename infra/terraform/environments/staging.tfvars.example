@@ -1,0 +1,29 @@
+# Staging on REAL AWS — copy to staging.tfvars (git-ignored) and adjust.
+# Deploy with: scripts/deploy_aws.sh staging   (it shows the plan and asks before applying)
+#
+# Contains no secrets: Chapa keys go to Secrets Manager via scripts/set_chapa_secrets.sh,
+# and AWS credentials come from your AWS CLI profile, never from this file.
+environment = "staging"
+region      = "eu-central-1" # measure latency from Ethiopia; see docs/aws-deployment.md
+localstack  = false
+
+# The frontend can keep running on your laptop against the AWS API while you test.
+frontend_origins = ["http://localhost:3000"]
+frontend_url     = "http://localhost:3000"
+
+auth_mode            = "cognito"
+access_token_minutes = 60
+refresh_token_days   = 30
+
+# Staging uses Chapa TEST keys (CHASECK_TEST-...): no real money moves.
+payment_gateway = "chapa"
+
+# New AWS accounts start with a Lambda concurrency quota of 10, and AWS keeps 10 unreserved,
+# so reserving any concurrency fails until the quota is raised (Service Quotas console).
+processor_reserved_concurrency = -1
+log_retention_days             = 14
+force_destroy_buckets          = true # lets `terraform destroy` remove test uploads
+
+# E-mails you when this month's bill is forecast to pass 80% of the limit (strongly advised).
+budget_alert_email = "" # e.g. "you@example.et"
+monthly_budget_usd = 10

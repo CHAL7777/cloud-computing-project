@@ -1,0 +1,68 @@
+# Local development stack.
+#
+#   docker compose up -d localstack          # AWS emulator (S3, Lambda, DynamoDB, ...)
+#   docker compose --profile api up -d       # + the FastAPI app in a container
+#
+# LocalStack requires an auth token since 2026 (the free Hobby plan is enough):
+#   export LOCALSTACK_AUTH_TOKEN=...   (never commit it)
+name: edustream
+
+services:
+  localstack:
+    # Pinned by digest (LocalStack for AWS 2026.11.3): every developer and CI run gets
+    # byte-identical emulator behavior. Update deliberately, not by accident via ":latest".
+    image: ${LOCALSTACK_IMAGE:-localstack/localstack-pro@sha256:e6b9e018ef4198d00bb9e49cdf53a9caa407fd9d0a584bb7bc54fb73a8d21698}
+    container_name: edustream-localstack
+    ports:
+      - "127.0.0.1:4566:4566"            # gateway: every AWS API on one port (localhost only)
+      - "127.0.0.1:4510-4559:4510-4559"  # external service ports
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:?set LOCALSTACK_AUTH_TOKEN}
+      DEBUG: ${LOCALSTACK_DEBUG:-0}
+      # The first invocation pulls the Lambda python3.12 runtime image; allow time for it.
+      LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: "120"
+      # By default LocalStack accepts tampered and EXPIRED pre-signed URLs (measured
+      # 2026-12-10), which would make our media-security tests meaningless. With this
+      # setting it verifies signatures and expiry like AWS (measured: 403 for both).
+      S3_SKIP_SIGNATURE_VALIDATION: "0"
+      # Requests IAM policy enforcement. Measured 2026-12-10: has NO effect on the free
+      # (Hobby) plan — an assumed processor role could still read the users table. IAM
+      # least privilege is therefore only enforced on real AWS. Kept for paid plans.
+      ENFORCE_IAM: ${LOCALSTACK_ENFORCE_IAM:-1}
+      # Note: LAMBDA_DOCKER_FLAGS cannot cap CPU ("--cpus" is rejected by LocalStack's
+      # Docker client). scripts/benchmark.py applies `docker update --cpus` to the warm
+      # processor container instead, to approximate a 3008 MB Lambda (~1.7 vCPU).
+    volumes:
+      # LocalStack starts each Lambda function in its own Docker container, so it needs
+      # the host's Docker socket. (Anything holding this socket is root-equivalent.)
+      - /var/run/docker.sock:/var/run/docker.sock
+      - localstack-data:/var/lib/localstack
+    security_opt:
+      # Fedora/RHEL: SELinux confines containers and denies them write access to
+      # docker.sock ("avc: denied { write } ... docker.sock"). This disables SELinux
+      # labeling for THIS container only; the host stays in enforcing mode.
+      - label=disable
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4566"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    profiles: ["api"]
+    build: ./backend
+    container_name: edustream-api
+    env_file: .env
+    environment:
+      # Inside the compose network LocalStack is reachable by its service name...
+      AWS_ENDPOINT_URL: http://localstack:4566
+      # ...but browsers on the host reach it via localhost, so URLs are signed for that.
+      S3_PUBLIC_ENDPOINT_URL: http://localhost:4566
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      localstack:
+        condition: service_healthy
+
+volumes:
+  localstack-data:

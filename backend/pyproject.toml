@@ -1,0 +1,38 @@
+[project]
+name = "edustream-api"
+version = "1.0.0"
+description = "EthioCloud EduStream REST API (FastAPI, runs on uvicorn locally and on AWS Lambda via Mangum)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "mangum>=0.19,<1",
+    "pydantic-settings>=2.6,<3",
+    "pyjwt[crypto]>=2.10,<3",
+    "httpx>=0.28,<1",
+]
+
+[project.optional-dependencies]
+# boto3 is provided by the AWS Lambda Python runtime, so it is not bundled into the
+# deployment package. Locally (and in CI) it is installed through the "dev" extra.
+dev = [
+    "boto3>=1.35",
+    "moto[s3,dynamodb,secretsmanager,cognitoidp]>=5.0",
+    "pytest>=8",
+    "ruff>=0.8",
+    "uvicorn[standard]>=0.32",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["B008"]  # FastAPI's Depends() in default arguments is the framework's idiom
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
