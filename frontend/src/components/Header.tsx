@@ -122,7 +122,7 @@ export function Header() {
                 </Link>
                 <Link
                   href="/register/"
-                  className="hidden rounded-full bg-white px-4 py-2 text-[13px] font-medium text-black transition hover:bg-purple-100 sm:inline-flex"
+                  className="btn-shine hidden rounded-full bg-white px-4 py-2 text-[13px] font-medium text-black transition hover:bg-purple-100 sm:inline-flex"
                 >
                   Get started
                 </Link>

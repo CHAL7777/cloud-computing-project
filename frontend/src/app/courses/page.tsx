@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { CourseCard, CourseCardSkeleton } from "@/components/CourseCard";
 import { Photo } from "@/components/Photo";
 import { CloseIcon, SearchIcon } from "@/components/icons";
@@ -173,8 +173,10 @@ export default function CatalogPage() {
         />
       ) : (
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((course) => (
-            <CourseCard key={course.courseId} course={course} />
+          {visible.map((course, index) => (
+            <div key={course.courseId} data-reveal style={{ "--reveal-delay": `${(index % 3) * 110}ms` } as CSSProperties}>
+              <CourseCard course={course} />
+            </div>
           ))}
         </div>
       )}

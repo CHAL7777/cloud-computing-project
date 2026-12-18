@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { shapeFor } from "@/components/CourseCard";
 import { GlossyTile, toneFor } from "@/components/GlossyTile";
 import { Photo } from "@/components/Photo";
@@ -98,7 +98,7 @@ function MyLearning() {
 
       {rows && rows.length > 0 && (
         <div className="space-y-10">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div data-reveal className="grid gap-4 sm:grid-cols-3">
             <StatCard label="Enrolled courses" value={rows.length} icon={<BookIcon className="size-4" />} />
             <StatCard label="Lessons completed" value={lessonsDone} icon={<CheckIcon />} hint="On this device" />
             <StatCard label="Courses finished" value={finished} icon={<FlagIcon className="size-4" />} />
@@ -107,6 +107,7 @@ function MyLearning() {
           {resume && (
             <Link
               href={`/learn/?course=${resume.courseId}&lesson=${resume.lessonId}`}
+              data-reveal="scale"
               className="panel-glow group flex flex-col gap-5 overflow-hidden rounded-[2rem] p-6 text-white sm:flex-row sm:items-center sm:p-8"
             >
               <GlossyTile tone={toneFor(resume.courseId)} shape="play" className="size-16 shrink-0 sm:size-20" />
@@ -126,11 +127,11 @@ function MyLearning() {
               Your courses
             </h2>
             <ul className="grid gap-4 sm:grid-cols-2">
-              {rows.map((row) => {
+              {rows.map((row, index) => {
                 const total = row.lessonCount ?? 0;
                 const fraction = total ? Math.min(1, row.completed / total) : 0;
                 return (
-                  <li key={row.courseId}>
+                  <li key={row.courseId} data-reveal style={{ "--reveal-delay": `${(index % 2) * 120}ms` } as CSSProperties}>
                     <Link
                       href={`/course/?id=${row.courseId}`}
                       className="group flex h-full flex-col gap-5 rounded-3xl bg-white p-5 ring-1 ring-black/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/5 hover:ring-brand-300"

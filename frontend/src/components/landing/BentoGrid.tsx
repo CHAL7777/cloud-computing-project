@@ -1,9 +1,22 @@
+"use client";
+
+import type { CSSProperties, PointerEvent } from "react";
 import { ArrowRight, AudioIcon, CheckIcon, DocIcon, ShieldIcon, SignalIcon, VideoIcon } from "../icons";
 
 // Three-card bento on the dark canvas. Copy describes what the product does today.
+// Cards fade up as they scroll in, and a soft glow follows the cursor inside each card.
 
 const card =
-  "group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.05] sm:p-8";
+  "spotlight group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.05] sm:p-8";
+
+/** Moves the card's spotlight (see .spotlight in globals.css) to the cursor. */
+function follow(event: PointerEvent<HTMLElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+}
+
+const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
 function Glow({ className }: { className: string }) {
   return <div aria-hidden className={`pointer-events-none absolute rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-100 ${className}`} />;
@@ -21,7 +34,7 @@ export function BentoGrid() {
       </h2>
       <div className="grid gap-4 lg:grid-cols-5">
         {/* 1. Auto-transcoding ---------------------------------------------------------- */}
-        <article className={`${card} lg:col-span-3`}>
+        <article data-reveal onPointerMove={follow} className={`${card} lg:col-span-3`}>
           <Glow className="-right-24 -top-24 size-72 bg-brand-600/25 opacity-60" />
           <Kicker>Automatic</Kicker>
           <h3 className="mt-3 text-2xl font-bold tracking-tight text-white">Auto-Transcoding Engine</h3>
@@ -62,7 +75,7 @@ export function BentoGrid() {
         </article>
 
         {/* 2. Weak 3G & prepaid ------------------------------------------------------------- */}
-        <article className={`${card} lg:col-span-2`}>
+        <article data-reveal onPointerMove={follow} style={delay(120)} className={`${card} lg:col-span-2`}>
           <Glow className="-bottom-24 -left-16 size-64 bg-emerald-500/15 opacity-50" />
           <Kicker>Low bandwidth</Kicker>
           <h3 className="mt-3 text-2xl font-bold tracking-tight text-white">Weak-3G &amp; Prepaid Friendly</h3>
@@ -94,7 +107,7 @@ export function BentoGrid() {
         </article>
 
         {/* 3. Instructors & payments ---------------------------------------------------------- */}
-        <article className={`${card} lg:col-span-5`}>
+        <article data-reveal onPointerMove={follow} style={delay(200)} className={`${card} lg:col-span-5`}>
           <Glow className="-right-10 bottom-[-9rem] size-80 bg-brand-500/20 opacity-50" />
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>

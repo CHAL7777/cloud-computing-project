@@ -17,12 +17,9 @@ export function shapeFor(id: string): Shape {
 export function CourseCard({ course }: { course: Course }) {
   return (
     <Link href={`/course/?id=${course.courseId}`} className="group flex flex-col rounded-[1.75rem] focus-visible:outline-offset-4">
-      <div className="relative">
-        <GlossyTile
-          tone={toneFor(course.courseId)}
-          shape={shapeFor(course.courseId)}
-          className="aspect-[1.45] w-full rounded-3xl transition-transform duration-300 group-hover:-translate-y-1"
-        />
+      <div className="relative rounded-3xl transition-transform duration-300 group-hover:-translate-y-1">
+        <GlossyTile tone={toneFor(course.courseId)} shape={shapeFor(course.courseId)} className="aspect-[1.45] w-full rounded-3xl" />
+        <span aria-hidden className="sweep" />
         <span
           className={`absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${
             course.priceETB === 0 ? "bg-white text-emerald-800" : "bg-ink text-white"

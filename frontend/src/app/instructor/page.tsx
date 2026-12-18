@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { shapeFor } from "@/components/CourseCard";
 import { GlossyTile, toneFor } from "@/components/GlossyTile";
 import { Photo } from "@/components/Photo";
@@ -87,7 +87,7 @@ function InstructorHome() {
         </div>
       )}
 
-      <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div data-reveal className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {courses === null && !loadError ? (
           [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-3xl" />)
         ) : (
@@ -138,8 +138,8 @@ function InstructorHome() {
             <p className="rounded-3xl bg-surface p-8 text-center text-sm text-slate-600">No {filter === "DRAFT" ? "drafts" : "published courses"} right now.</p>
           )}
           <ul className="space-y-3">
-            {visible.map((course) => (
-              <li key={course.courseId}>
+            {visible.map((course, index) => (
+              <li key={course.courseId} data-reveal style={{ "--reveal-delay": `${Math.min(index, 6) * 70}ms` } as CSSProperties}>
                 <Link
                   href={`/instructor/course/?id=${course.courseId}`}
                   className="group flex items-center gap-4 rounded-3xl bg-white p-4 ring-1 ring-black/[0.07] transition hover:shadow-lg hover:shadow-brand-900/5 hover:ring-brand-300"

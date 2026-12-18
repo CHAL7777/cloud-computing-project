@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import type { LessonStatus } from "@/lib/api";
 import { AlertIcon, CheckIcon, ChevronRight, GridIcon, InfoIcon } from "./icons";
+import { Ribbon } from "./Ribbon";
 
 type Variant = "primary" | "accent" | "secondary" | "light" | "ghost" | "danger" | "glass";
 type Size = "sm" | "md";
@@ -161,6 +162,8 @@ export function PageBand({ children, className = "", overlap = false }: { childr
     <div className={`full-bleed obsidian relative isolate overflow-hidden rounded-b-[2rem] text-white sm:rounded-b-[2.5rem] ${overlap ? "" : "mb-10 sm:mb-12"} ${className}`}>
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute bottom-[-16rem] left-1/2 h-[26rem] w-[70rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(109,40,217,0.5),rgba(109,40,217,0.14)_60%,transparent)]" />
+        <Ribbon variant="band" className="inset-0" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_80%_at_18%_55%,rgba(5,5,8,0.75),transparent)]" />
         <div className="dot-grid-dark band-fade absolute inset-0 opacity-20" />
         <div className="noise absolute inset-0" />
       </div>

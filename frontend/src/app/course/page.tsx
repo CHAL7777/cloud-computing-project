@@ -141,7 +141,7 @@ function CourseDetail() {
         <div className="min-w-0">
           {course.description && <p className="max-w-2xl whitespace-pre-line text-lg leading-relaxed text-slate-700">{course.description}</p>}
 
-          <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+          <ul data-reveal className="mt-10 grid gap-3 sm:grid-cols-2">
             {[
               { icon: VideoIcon, title: `${plural(stats.videos, "video lecture")}`, body: stats.seconds ? `${formatLength(stats.seconds)} in data-saving 360p` : "Data-saving 360p" },
               { icon: AudioIcon, title: "Audio-only mode", body: "Every lecture as a 64 kbps MP3 — listen with the screen off" },
@@ -171,7 +171,7 @@ function CourseDetail() {
           {lessons.length === 0 ? (
             <p className="mt-4 rounded-3xl bg-surface p-8 text-center text-sm text-slate-600">Lessons are on their way.</p>
           ) : (
-            <ol className="mt-4 divide-y divide-black/5 overflow-hidden rounded-3xl bg-white ring-1 ring-black/[0.07]">
+            <ol data-reveal className="mt-4 divide-y divide-black/5 overflow-hidden rounded-3xl bg-white ring-1 ring-black/[0.07]">
               {lessons.map((lesson) => {
                 const lessonReady = lesson.status === "READY";
                 const done = completed.has(lesson.lessonId);

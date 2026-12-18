@@ -178,24 +178,37 @@ docker compose up -d localstack
 scripts/deploy_local.sh
 ```
 
-This builds both Lambda packages, creates a local JWT key in `.secrets/` (git-ignored) and
-applies Terraform to LocalStack. It prints the API URL, e.g.
-`http://localhost:4566/_aws/execute-api/<id>/local`.
+This builds both Lambda packages, creates a local JWT key in `.secrets/` (git-ignored),
+applies Terraform to LocalStack and writes the API URL
+(`http://localhost:4566/_aws/execute-api/<id>/local`) into `frontend/.env.local`.
 
 ### 4. Run the frontend
 
 ```bash
-cd frontend
-echo "NEXT_PUBLIC_API_URL=<API URL from step 3>" > .env.local
-npm run dev                             # http://localhost:3000
+cd frontend && npm run dev              # http://localhost:3000
 ```
 
 Create a student and an instructor account in the app (local mode needs no e-mail code),
 upload a lecture as the instructor, publish, and enroll as the student. Payments use a
 sandbox gateway locally — no real money moves.
 
-> LocalStack keeps nothing when it stops. After a restart, run `scripts/deploy_local.sh`
-> again and update `.env.local` with the new API URL.
+> LocalStack keeps nothing when it stops. After a restart (`docker start edustream-localstack`),
+> run `scripts/deploy_local.sh` again; it points the frontend at the new API URL for you.
+
+### Faster backend loop (optional)
+
+After a deploy, you can run just the API with auto-reload against the same LocalStack data:
+
+```bash
+cd backend
+AWS_ENDPOINT_URL=http://localhost:4566 S3_PUBLIC_ENDPOINT_URL=http://localhost:4566 \
+AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 \
+JWT_PRIVATE_KEY_PEM="$(cat ../.secrets/jwt_private.pem)" \
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `frontend/.env.local` while you do this.
+Interactive API docs are then at <http://localhost:8000/docs>.
 
 ---
 

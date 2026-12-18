@@ -183,7 +183,7 @@ function ManageCourse() {
         </div>
       )}
 
-      <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div data-reveal className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Ready lessons" value={`${stats.ready}/${lessons.length}`} hint={pending ? "Processing in progress…" : undefined} />
         <StatCard label="Total length" value={stats.seconds ? formatLength(stats.seconds) : "—"} />
         <StatCard label="Original uploads" value={formatBytes(stats.source)} hint="Ready video lessons" />
